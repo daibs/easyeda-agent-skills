@@ -12,6 +12,7 @@ min-drill と hole-gap の長さは mm。DUMP.json は references/snippets.md �
 2 を「不具合を見つけた」に数えないこと。
 """
 import argparse
+import difflib
 import json
 import math
 import re
@@ -44,8 +45,11 @@ def read_drill(path):
     scale, tools, current = None, {}, None
     x = y = 0.0
     holes = []
+    ended = with_point = without_point = False
     for no, raw in enumerate(read_text(path).splitlines(), 1):
         line = raw.strip()
+        if line == "M30":
+            ended = True
         if not line or line.startswith(";") or SILENT.match(line):
             continue
         if line.startswith("METRIC"):
@@ -58,7 +62,10 @@ def read_drill(path):
         if m:
             if scale is None:
                 raise CannotCheck(f"{path}:{no} 単位の宣言より先に工具がある")
-            tools[m[1]] = float(m[2]) * scale
+            size = float(m[2]) * scale
+            if "." not in m[2] and size > 10:
+                raise CannotCheck(f"{path}:{no} 小数点の無い工具径: {line!r}")
+            tools[m[1]] = size
             continue
         m = re.match(r"^T0*(\d*)$", line)
         if m:
@@ -70,7 +77,9 @@ def read_drill(path):
         if current not in tools:
             raise CannotCheck(f"{path}:{no} 径の定義が無い工具 T{current}")
         for v in m.groups():
+            with_point |= v is not None and "." in v
             if v is not None and "." not in v and v.strip("+-0"):
+                without_point = True
                 # 小数点の省略された座標は桁の約束が要る。推測しない。
                 if len(v.strip("+-")) > 3:
                     raise CannotCheck(f"{path}:{no} 小数点の無い座標: {line!r}")
@@ -82,9 +91,20 @@ def read_drill(path):
         y2 = float(m[4]) * scale if m[4] is not None else y
         holes.append((tools[current], x, y, x2, y2, no))
         x, y = x2, y2
+    if not ended:
+        raise CannotCheck(f"{path} に終わりの印 M30 が無い。途中で切れている")
     if not holes:
         raise CannotCheck(f"{path} に穴が 1 個も無い")
+    if without_point and not with_point:
+        # 短い数だけのファイルでは、省略された桁と本当の整数を見分けられない。
+        raise CannotCheck(f"{path} の座標に小数点が一つも無い")
     return holes
+
+
+def plating(path):
+    """めっきの有無。書いていなければ空。"""
+    m = re.search(r"TYPE=(\w+)", read_text(path))
+    return m[1] if m else ""
 
 
 def cmd_min_drill(a):
@@ -131,7 +151,7 @@ def cmd_hole_gap(a):
     # ネット名は見ない。同じ信号の穴でも、近すぎれば間の材料が残らない。
     holes, bad, copied = {}, [], 0
     for f in a.files:
-        found = read_drill(f)
+        found, kind = read_drill(f), plating(f)
         print(f"読んだファイル: {f}  穴 {len(found)} 個")
         here = {}
         for h in found:
@@ -140,7 +160,11 @@ def cmd_hole_gap(a):
                 bad.append((0.0, f"{Path(f).name}:{here[key]}", f"{Path(f).name}:{h[5]}", h[1], h[2]))
             here.setdefault(key, h[5])
             if key in holes and holes[key][1] != f:
-                copied += 1  # 同じ穴がビア専用のファイルにも書かれることがある
+                if plating(holes[key][1]) != kind:  # めっきの有無が違えば、写しではない
+                    bad.append((0.0, f"{Path(holes[key][1]).name}:{holes[key][0][5]}",
+                                f"{Path(f).name}:{h[5]}", h[1], h[2]))
+                else:
+                    copied += 1  # 同じ穴がビア専用のファイルにも書かれることがある
             holes.setdefault(key, (h, f))
     items = sorted(holes.values(), key=lambda v: min(v[0][1], v[0][3]) - v[0][0] / 2)
     for i, (p, pf) in enumerate(items):
@@ -175,7 +199,7 @@ def cmd_via_ends(a):
             if not all(isinstance(r.get(k), (int, float)) and math.isfinite(r[k]) for k in keys):
                 raise CannotCheck(f"座標が数でない {kind}: {r}")
     print(f"読んだファイル: {a.dump}  線 {len(lines)} 本、ビア {len(vias)} 個")
-    eps, mid = 0.15, []  # mil
+    eps, mid, touching = 0.15, [], 0  # mil
     for v in vias:
         at = {}
         for l in lines:
@@ -187,20 +211,28 @@ def cmd_via_ends(a):
                 continue
             ends = min(math.dist(c, p), math.dist(c, q)) <= eps
             at.setdefault(l.get("layer"), []).append(ends)
+        touching += bool(at)
         for layer, ends in at.items():
             if not any(ends):
                 mid.append((v, layer))
+    if not touching:
+        raise CannotCheck("同じネットの線が通るビアが 1 個も無い。ネット名か単位の食い違いを疑う")
     for v, layer in mid:
         print(f"  線の途中にあるビア net={v.get('net')} 層={layer} ({v['x']}, {v['y']})")
-    print(f"線の途中にあるビア {len(mid)} 件")
+    print(f"線の通るビア {touching} 個、うち線の途中にある所 {len(mid)} 件")
     return 1 if mid else 0
 
 
 # ---- 二つの書き出しの比較 ----------------------------------------------
 
 def body(path):
+    """[(行番号, 中身)]。文字のファイルでなければ None。"""
     keep = []
-    for no, raw in enumerate(read_text(path).splitlines(), 1):
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+    for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if line and not line.startswith((";", "G04")):  # 書き出し時刻などの注釈
             keep.append((no, line))
@@ -209,13 +241,29 @@ def body(path):
     return keep
 
 
+def line_pairs(one, two):
+    """違う行の組。1 行増えただけで、後ろの行が全部ずれて見えるのを防ぐ。"""
+    m = difflib.SequenceMatcher(None, [s for _, s in one], [s for _, s in two], False)
+    for tag, i1, i2, j1, j2 in m.get_opcodes():
+        if tag == "equal":
+            continue
+        for k in range(max(i2 - i1, j2 - j1)):
+            no, s = one[i1 + k] if i1 + k < i2 else (f"新{two[j1 + k][0]}", "（無し）")
+            yield no, s, two[j1 + k][1] if j1 + k < j2 else "（無し）"
+
+
 def cmd_compare(a):
     old, new = Path(a.old), Path(a.new)
     if not old.exists() or not new.exists():
         raise CannotCheck("比較する相手が無い")
+    if old.resolve() == new.resolve():
+        raise CannotCheck("同じ場所を二つ渡している")
     if old.is_dir() != new.is_dir():
         raise CannotCheck("フォルダーとファイルは比較できない")
     if old.is_dir():
+        inner = [str(d) for top in (old, new) for d in top.iterdir() if d.is_dir()]
+        if inner:
+            raise CannotCheck(f"中のフォルダーは比べない。その階層を渡す: {inner}")
         left = {p.name for p in old.iterdir() if p.is_file()}
         right = {p.name for p in new.iterdir() if p.is_file()}
         pairs = [(old / n, new / n) for n in sorted(left & right)]
@@ -229,15 +277,20 @@ def cmd_compare(a):
         print(f"片方にしか無いファイル: {n}")
     for p, q in pairs:
         one, two = body(p), body(q)
+        if one is None or two is None:
+            same = p.read_bytes() == q.read_bytes()
+            changed += not same
+            print(f"{p.name}: {'同じ' if same else '違う'}（文字のファイルではないので、行ごとには比べない）")
+            continue
         diffs = []
-        for (no, s), (_, t) in zip(one, two):
-            if s == t:
-                continue
-            ns, nt = re.findall(NUM, s), re.findall(NUM, t)
-            same_shape = re.sub(NUM, "#", s) == re.sub(NUM, "#", t)
+        for no, s, t in line_pairs(one, two):
+            # 開口の番号（D10 など）の付け替えは、寸法の差に数えない
+            u, v = (re.sub(r"^%ADD\d+", "", x) for x in (s, t))
+            ns, nt = re.findall(NUM, u), re.findall(NUM, v)
+            same_shape = re.sub(NUM, "#", u) == re.sub(NUM, "#", v)
             size = (max((abs(float(u) - float(v)) for u, v in zip(ns, nt)), default=0)
                     if same_shape else math.inf)
-            kind = "開口の定義" if s.startswith("%AD") else "座標など"
+            kind = "開口の定義" if "%AD" in s[:3] + t[:3] else "座標など"
             diffs.append((size, kind, no, s, t))
         extra = abs(len(one) - len(two))
         if not diffs and not extra:
@@ -257,17 +310,24 @@ def cmd_compare(a):
     return 1 if changed else 0
 
 
+def positive(text):
+    value = float(text)
+    if not (math.isfinite(value) and value > 0):
+        raise argparse.ArgumentTypeError("0 より大きい数にする")
+    return value
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     # allow_abbrev=False: 省略した引数を推測で受け取らない
     top = argparse.ArgumentParser(allow_abbrev=False, description=__doc__,
                                   formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = top.add_subparsers(required=True)
+    sub = top.add_subparsers(dest="command", required=True)
     for name, fn in (("min-drill", cmd_min_drill), ("hole-gap", cmd_hole_gap)):
         p = sub.add_parser(name, allow_abbrev=False)
         p.add_argument("files", nargs="+")
-        p.add_argument("--min", type=float, required=True, help="下限 (mm)")
+        p.add_argument("--min", type=positive, required=True, help="下限 (mm)")
         p.set_defaults(run=fn)
     p = sub.add_parser("via-ends", allow_abbrev=False)
     p.add_argument("dump")
