@@ -32,9 +32,15 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 
 `prove-check-can-fail` だけを使うなら、この節は要りません。
 
-1. **EasyEDA Pro**（デスクトップ版）。記録した版は 3.2.149 です。
+1. **EasyEDA Pro の 3.2 台**（デスクトップ版）。記録した版は 3.2.149 です。今の最新は 4 系ですが、下の拡張 v1.0.5 は 3.2 台が対象です。Windows では、版を指定して入れられます。
+
+   ```powershell
+   winget install --id JLC.EasyEDA.Pro --exact --version 3.2.149
+   ```
+
+   すでに 4 系を使っている人は、入れ替える前にプロジェクトの写しを取ってください。4 系で保存したプロジェクトを 3.2 台で開けるかは確かめていません。macOS と Linux で 3.2 台を入れる方法も確かめていません。
 2. **Node.js 18 以上**。
-3. **公式スキル easyeda-api**。[公式の配布ページ](https://github.com/easyeda/easyeda-api-skill/releases)から `easyeda-api-skill.zip` を取り、展開した `easyeda-api` フォルダーを `~/.claude/skills/` に置きます。その中で一度 `npm install` を実行します。記録した v1.1.3 は配布ページに無く、12月22日の最新は v1.1.105 です。この組み合わせは試していません。
+3. **公式スキル easyeda-api**。[v1.1.105 のページ](https://github.com/easyeda/easyeda-api-skill/releases/tag/v1.1.105)から `easyeda-api-skill.zip` を取り、展開した `easyeda-api` フォルダーを `~/.claude/skills/`（Windows では `%USERPROFILE%\.claude\skills\`）に置きます。その中で一度 `npm install` を実行します。記録した v1.1.3 は配布ページに無く、2026年12月22日の最新は v1.1.105 です。この組み合わせは試していません。これより新しい版では、`/execute` の説明とスクリプトが無くなる見込みです。
 4. **拡張 run-api-gateway の v1 系**。[v1.0.5 のページ](https://github.com/easyeda/eext-run-api-gateway/releases/tag/v1.0.5)から `run-api-gateway_v1.0.5_global.eext`（中国版の EasyEDA なら `_zh-cn`）を取ります。EasyEDA の「高度（Advanced）」→「拡張機能マネージャ（Extension Manager）」→「インポート」で入れます。拡張の広場から入れると v2 になります。
 5. 拡張の設定（Configuration）で **「外部インタラクションを許可（Allow External Interaction）」をオン**にします。オフだと、つながりません。自動更新はオフにします。
 6. Claude に「easyeda-api で EasyEDA につないで」と頼みます。`edaConnected` が `true` になれば準備完了です。ならなければ、EasyEDA のメニュー「API Gateway」→「Reconnect」を押します。
