@@ -2,7 +2,7 @@
 
 EasyEDA Pro（嘉立創EDA）を Claude Code などのエージェントから操作して、基板を設計する時に使う Skill（スキル）です。本『光る棒と、見えない棒。』の Web 付録を兼ねています。
 
-EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を残すことがあります。時間切れの後に部品が二重になる、消した線が別の ID で残る、触っていない開口が 10 分の 1 になる、などです。踏んだ 23 件の症状と対処を、エージェントが先に読める形にしました。
+EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を残すことがあります。時間切れの後に部品が二重になる、消した線が別の ID で残る、触っていないソルダーマスクの開口が小さくなる、などです。著者が基板を作る間に出会った 23 件の症状と対処を、エージェントが先に読める形にしました。
 
 非公式のリポジトリです。EasyEDA の提供元とは関係がありません。公式スキル（easyeda-api）と**一緒に**使う物で、置き換える物ではありません。
 
@@ -24,7 +24,22 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 | EasyEDA 公式スキル（easyeda-api） | v1.1.3 |
 | 中継用の拡張（run-api-gateway） | v1.0.5 |
 
+**2026年12月18日に、拡張の新しい版（v2）が出ました。easyeda-pitfalls のコード片は v2 では使えません。** v2 はつなぎ方が変わり、公式スキル easyeda-api の `/execute` を使わなくなったためです。下の「入れ方」の版を入れてください。v2 での動きは確かめていません。症状と対処の説明は、v2 でも調べる時の手がかりになります。
+
 ## 入れ方
+
+### 先に入れる物
+
+`prove-check-can-fail` だけを使うなら、この節は要りません。
+
+1. **EasyEDA Pro**（デスクトップ版）。記録した版は 3.2.149 です。
+2. **Node.js 18 以上**。
+3. **公式スキル easyeda-api**。[公式の配布ページ](https://github.com/easyeda/easyeda-api-skill/releases)から `easyeda-api-skill.zip` を取り、展開した `easyeda-api` フォルダーを `~/.claude/skills/` に置きます。その中で一度 `npm install` を実行します。記録した v1.1.3 は配布ページに無く、12月22日の最新は v1.1.105 です。この組み合わせは試していません。
+4. **拡張 run-api-gateway の v1 系**。[v1.0.5 のページ](https://github.com/easyeda/eext-run-api-gateway/releases/tag/v1.0.5)から `run-api-gateway_v1.0.5_global.eext`（中国版の EasyEDA なら `_zh-cn`）を取ります。EasyEDA の「高度（Advanced）」→「拡張機能マネージャ（Extension Manager）」→「インポート」で入れます。拡張の広場から入れると v2 になります。
+5. 拡張の設定（Configuration）で **「外部インタラクションを許可（Allow External Interaction）」をオン**にします。オフだと、つながりません。自動更新はオフにします。
+6. Claude に「easyeda-api で EasyEDA につないで」と頼みます。`edaConnected` が `true` になれば準備完了です。ならなければ、EasyEDA のメニュー「API Gateway」→「Reconnect」を押します。
+
+### このリポジトリのスキルを入れる
 
 スキルは、`SKILL.md` の入ったフォルダーごと、決まった場所に置きます。
 
@@ -33,7 +48,7 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 | 自分の全部のプロジェクト | `~/.claude/skills/`（Windows では `%USERPROFILE%\.claude\skills\`） |
 | 一つのプロジェクトだけ | そのプロジェクトの `.claude/skills/` |
 
-先に、EasyEDA の公式スキル `easyeda-api` と、EasyEDA 側の拡張 [run-api-gateway](https://jlc-ext.com/item/oshwhub/run-api-gateway) を入れてください。`prove-check-can-fail` だけを使うなら、どちらも要りません。
+`git` が無ければ、GitHub の緑のボタン「Code」→「Download ZIP」で取って展開しても同じです。
 
 macOS・Linux:
 
@@ -55,7 +70,7 @@ Copy-Item -Recurse -Force easyeda-agent-skills\skills\* "$env:USERPROFILE\.claud
 
 `/easyeda-pitfalls` が候補に出れば入っています。開いているセッションにも、そのまま反映されます。出なければ `/reload-skills` を実行するか、Claude Code を開き直してください。`/easyeda-pitfalls` と打つと直接読み込めます。作業の内容から Claude が自分で読むこともありますが、大事な作業の前は名前を出して頼むほうが確実です。
 
-`scripts/board_checks.py` を使うには Python 3.8 以降が要ります。追加のパッケージは要りません。
+`scripts/board_checks.py` を使うには Python 3.8 以降が要ります。追加のパッケージは要りません。macOS と Linux では、下の例の `python` を `python3` に読み替えてください。
 
 ## 使い方の例
 
@@ -82,7 +97,7 @@ python skills/easyeda-pitfalls/scripts/board_checks.py hole-gap --min 0.3 gerber
 python skills/easyeda-pitfalls/scripts/board_checks.py compare 前のフォルダー 後のフォルダー
 ```
 
-PowerShell では `*.DRL` が展開されないので、ファイル名を並べて書きます。0.3 は例です。発注する工場の下限に合わせてください。
+PowerShell では `*.DRL` が展開されないので、`(Get-ChildItem gerber\*.DRL).FullName` と書きます。0.3 は例です。発注する工場の下限に合わせてください。
 
 ## 本の付録との対応
 
@@ -122,12 +137,12 @@ PowerShell では `*.DRL` が展開されないので、ファイル名を並べ
 | 古い図面と、新しい検査 | 同「不具合の材料」「試験そのものを疑う」 |
 | もう一度、0mA | 同「何もしない物が合格しないか」「同じ症状でも、同じ原因とは限らない」 |
 
-付録に無い補足は [other-notes.md](skills/easyeda-pitfalls/references/other-notes.md) と [more-traps.md](skills/prove-check-can-fail/references/more-traps.md) に分けてあります。
+番号の付いた項目の「行動」と「確かめ方」には、本に書ききれなかった製作の記録も足してあります。本の項目と結び付かない補足は [other-notes.md](skills/easyeda-pitfalls/references/other-notes.md) と [more-traps.md](skills/prove-check-can-fail/references/more-traps.md) に分けてあります。
 
 ## 使う時の注意
 
 - **エージェントは設計を本当に変えます。** 始める前にプロジェクトの写しを取り、最初は無くなっても困らない基板で試してください。
-- コード片 S1〜S7 は、記録した動きをまねた偽の環境で試した物です。この形のまま、実物の EasyEDA では動かしていません。
+- コード片（S1〜S7 と S1F）は、記録した動きをまねた偽の環境で試した物です。この形のまま、実物の EasyEDA では動かしていません。
 - 原因が分かっていない物、推測の物は、そう書いてあります。
 - スキルを読ませても、間違いが無くなるわけではありません。発注の前には、製造データと工場の確認図を自分の目で見てください。
 - 現状のままの提供です。動作の保証と、個別のサポートはありません。
