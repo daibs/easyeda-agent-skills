@@ -83,7 +83,18 @@ EasyEDA Pro の API には、成功と返しながら頼んだ事と違う結果
 - [references/checks.md](references/checks.md) — DRC と自作の検査（15〜20・23）
 - [references/other-notes.md](references/other-notes.md) — 付録Aの 23 件以外の注意
 - [references/snippets.md](references/snippets.md) — EasyEDA へ送るコード片 S1〜S7
-- [scripts/board_checks.py](scripts/board_checks.py) — 製造データの検査。使い方は `python board_checks.py --help`
+- [scripts/board_checks.py](scripts/board_checks.py) — 製造データと銅のダンプの検査。追加のパッケージは要らない
+
+検査の呼び方（references の中の `python board_checks.py` も、この場所の物を指す。長さは mm）:
+
+```bash
+python "${CLAUDE_SKILL_DIR}/scripts/board_checks.py" min-drill --min 0.3 穴あけファイル.DRL
+python "${CLAUDE_SKILL_DIR}/scripts/board_checks.py" hole-gap --min 0.3 穴あけファイル.DRL
+python "${CLAUDE_SKILL_DIR}/scripts/board_checks.py" via-ends dump.json
+python "${CLAUDE_SKILL_DIR}/scripts/board_checks.py" compare 前のフォルダー 後のフォルダー
+```
+
+`${CLAUDE_SKILL_DIR}` は、この SKILL.md のあるフォルダー。Claude Code が置き換える。置き換わっていなければ、その場所を自分で入れる。終了コードは 0 が指摘なし、1 が指摘あり、2 が検査できなかった。
 
 自作の検査を増やす時は、その検査が不具合を見つけられることを先に確かめる。やり方は `prove-check-can-fail` スキルにある。
 

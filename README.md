@@ -53,7 +53,7 @@ Copy-Item -Recurse -Force easyeda-agent-skills\skills\* "$env:USERPROFILE\.claud
 
 同じ名前のスキルがすでにあると、上書きされます。一つのプロジェクトだけで使うなら、コピー先をそのプロジェクトの `.claude/skills/` に変えます。
 
-新しいセッションを開き、`/easyeda-pitfalls` が候補に出れば入っています。`/easyeda-pitfalls` と打つと直接読み込めます。作業の内容から Claude が自分で読むこともありますが、大事な作業の前は名前を出して頼むほうが確実です。
+`/easyeda-pitfalls` が候補に出れば入っています。開いているセッションにも、そのまま反映されます。出なければ `/reload-skills` を実行するか、Claude Code を開き直してください。`/easyeda-pitfalls` と打つと直接読み込めます。作業の内容から Claude が自分で読むこともありますが、大事な作業の前は名前を出して頼むほうが確実です。
 
 `scripts/board_checks.py` を使うには Python 3.8 以降が要ります。追加のパッケージは要りません。
 
