@@ -6,6 +6,8 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 
 非公式のリポジトリです。EasyEDA の提供元とは関係がありません。公式スキル（easyeda-api）と**一緒に**使う物で、置き換える物ではありません。
 
+本を読んで来た人は、先に[刷った後に分かったこと](book/after-printing.md)（3分）をどうぞ。
+
 ## 入っている物
 
 | 場所 | 中身 | 本との対応 |
@@ -13,6 +15,7 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 | [skills/easyeda-pitfalls](skills/easyeda-pitfalls/SKILL.md) | EasyEDA を操作する時の注意点。症状から引く表、コード片、製造データの検査 | 付録A |
 | [skills/prove-check-can-fail](skills/prove-check-can-fail/SKILL.md) | 検査が本当に不具合を見つけられるかを、わざと元に戻して確かめる手順。基板以外にも使える | 付録B |
 | [book/errata.md](book/errata.md) | 本の正誤表 | 全体 |
+| [book/after-printing.md](book/after-printing.md) | 刷った後に分かったこと。64LEDの色が変わる時間、次のLEDの候補 | 第2章・第10章 |
 
 ## 対象の版
 
