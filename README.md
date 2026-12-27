@@ -6,6 +6,8 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 
 非公式のリポジトリです。EasyEDA の提供元とは関係がありません。公式スキル（easyeda-api）と**一緒に**使う物で、置き換える物ではありません。
 
+*Unofficial notes, in Japanese, on driving EasyEDA Pro 3.2.149 from coding agents. Not affiliated with or endorsed by EasyEDA.*
+
 本を読んで来た人は、先に[刷った後に分かったこと](book/after-printing.md)（3分）をどうぞ。
 
 ## 入っている物
