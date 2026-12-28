@@ -8,7 +8,7 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 
 *Unofficial notes, in Japanese, on driving EasyEDA Pro 3.2.149 from coding agents. Not affiliated with or endorsed by EasyEDA.*
 
-本を読んで来た人は、先に[刷った後に分かったこと](book/after-printing.md)（3分）をどうぞ。
+**本を読んで来た人へ：[正誤表](book/errata.md)と、[刷った後に分かったこと](book/after-printing.md)（3分）があります。**
 
 ## 入っている物
 
@@ -47,10 +47,10 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 
    すでに 4 系を使っている人は、入れ替える前にプロジェクトの写しを取ってください。4 系で保存したプロジェクトを 3.2 台で開けるかは確かめていません。macOS と Linux で 3.2 台を入れる方法も確かめていません。
 2. **Node.js 18 以上**。
-3. **公式スキル easyeda-api**。[v1.1.105 のページ](https://github.com/easyeda/easyeda-api-skill/releases/tag/v1.1.105)から `easyeda-api-skill.zip` を取り、展開した `easyeda-api` フォルダーを `~/.claude/skills/`（Windows では `%USERPROFILE%\.claude\skills\`）に置きます。その中で一度 `npm install` を実行します。記録した v1.1.3 は配布ページに無く、`/execute` の説明とスクリプトが入った版では v1.1.105 が最新です。この組み合わせは試していません。2026年12月25日に出た v2.0.1 には、どちらも入っていないので使えません。
+3. **公式スキル easyeda-api**。[v1.1.105 のページ](https://github.com/easyeda/easyeda-api-skill/releases/tag/v1.1.105)から `easyeda-api-skill.zip` を取り、展開した `easyeda-api` フォルダーを `~/.claude/skills/`（Windows では `%USERPROFILE%\.claude\skills\`）に置きます。その中で一度 `npm install` を実行します。記録した v1.1.3 は配布ページに無く、`/execute` の説明とスクリプトが入った版では v1.1.105 が最新です。この組み合わせは試していません。2026年12月25日から出ている v2 系（29日の時点で v2.0.1〜v2.0.3）には、どちらも入っていないので使えません。「Latest（最新版）」ではなく、上の v1.1.105 のページから取ってください。
 4. **拡張 run-api-gateway の v1 系**。[v1.0.5 のページ](https://github.com/easyeda/eext-run-api-gateway/releases/tag/v1.0.5)から `run-api-gateway_v1.0.5_global.eext`（中国版の EasyEDA なら `_zh-cn`）を取ります。EasyEDA の「高度（Advanced）」→「拡張機能マネージャ（Extension Manager）」→「インポート」で入れます。拡張の広場から入れると v2 になります。
-5. 拡張の設定（Configuration）で **「外部インタラクションを許可（Allow External Interaction）」をオン**にします。オフだと、つながりません。自動更新はオフにします。使い終わったら、この設定をオフに戻します（下の「使う時の注意」）。
-6. Claude に「easyeda-api で EasyEDA につないで」と頼みます。`edaConnected` が `true` になれば準備完了です。ならなければ、EasyEDA のメニュー「API Gateway」→「Reconnect」を押します。
+5. 拡張の設定（Configuration）で **「外部インタラクションを許可（Allow External Interaction）」と「トップメニューに表示（Show in Top Menu）」の二つをオン**にします。一つ目がオフだと、つながりません。二つ目がオフだと、下の 6 で使うメニューが出ません。自動更新はオフにします。使い終わったら、「外部インタラクションを許可」をオフに戻します（下の「使う時の注意」）。
+6. Claude に「easyeda-api で EasyEDA につないで」と頼みます。`edaConnected` が `true` になれば準備完了です。ならなければ、EasyEDA のメニュー「API Gateway」→「Reconnect」を押します。メニューが出ていなければ、EasyEDA を起動し直します。
 
 ### このリポジトリのスキルを入れる
 
@@ -61,7 +61,7 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 | 自分の全部のプロジェクト | `~/.claude/skills/`（Windows では `%USERPROFILE%\.claude\skills\`） |
 | 一つのプロジェクトだけ | そのプロジェクトの `.claude/skills/` |
 
-`git` が無ければ、GitHub の緑のボタン「Code」→「Download ZIP」で取って展開しても同じです。
+`git` が無ければ、GitHub の緑のボタン「Code」→「Download ZIP」で取って展開します。`easyeda-agent-skills-main` というフォルダーができます（中に同じ名前のフォルダーがもう一つできることがあります）。その中の `skills` にある二つのフォルダーを、上の表の置き場所へコピーしてください。この場合、下のコマンドは要りません。
 
 macOS・Linux:
 
