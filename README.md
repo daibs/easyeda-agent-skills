@@ -8,7 +8,7 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 
 *Unofficial notes, in Japanese, on driving EasyEDA Pro 3.2.149 from coding agents. Not affiliated with or endorsed by EasyEDA.*
 
-**本を読んで来た人へ：[正誤表](book/errata.md)と、[刷った後に分かったこと](book/after-printing.md)（3分）があります。**
+**本を読んで来た人へ：[正誤表](book/errata.md)と、[刷った後に分かったこと](book/after-printing.md)（5分）があります。**
 
 ## 入っている物
 
@@ -17,7 +17,7 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 | [skills/easyeda-pitfalls](skills/easyeda-pitfalls/SKILL.md) | EasyEDA を操作する時の注意点。症状から引く表、コード片、製造データの検査 | 付録A |
 | [skills/prove-check-can-fail](skills/prove-check-can-fail/SKILL.md) | 検査が本当に不具合を見つけられるかを、わざと元に戻して確かめる手順。基板以外にも使える | 付録B |
 | [book/errata.md](book/errata.md) | 本の正誤表 | 全体 |
-| [book/after-printing.md](book/after-printing.md) | 刷った後に分かったこと。64LEDの色が変わる時間、次のLEDの候補 | 第2章・第10章 |
+| [book/after-printing.md](book/after-printing.md) | 刷った後に分かったこと。64LEDの文字を綺麗に見せる方法、二重像の補正、次のLEDの候補 | 第2章・第10章 |
 
 ## 対象の版
 
