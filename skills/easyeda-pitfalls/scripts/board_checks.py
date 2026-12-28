@@ -190,6 +190,8 @@ def cmd_via_ends(a):
     except json.JSONDecodeError as e:
         raise CannotCheck(f"JSON として読めない: {a.dump} ({e})") from e
     dump = dump.get("result", dump) if isinstance(dump, dict) else {}
+    if dump.get("ok") is False:  # S2 が、途中で文書が替わったと知らせている
+        raise CannotCheck("ダンプが ok: false。S2 で読み直す")
     lines, vias = dump.get("lines"), dump.get("vias")
     if not lines or not vias:
         raise CannotCheck("lines か vias が無い、または 0 件")

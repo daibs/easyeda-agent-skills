@@ -153,7 +153,7 @@ const bySpot = group(spot);
 const same = (c, w) => c.layer === w.layer && Math.abs(c.x - w.x) < 1 && Math.abs(c.y - w.y) < 1
   && Math.abs(((((c.rotation - w.rotation) % 360) + 540) % 360) - 180) < 0.01;
 const report = {
-  ok: true, total: all.length,
+  ok: true, total: all.length, all,
   unnamed: all.filter((c) => !c.designator || c.designator.endsWith("?")),
   duplicateNames: Object.keys(byName).filter((n) => n && byName[n].length > 1),
   stackedAt: Object.keys(bySpot).filter((s) => bySpot[s].length > 1),
@@ -176,7 +176,7 @@ for (const w of missing.slice(0, MAX)) {
 return Object.assign(report, { placed, remaining: missing.length - placed.length });
 ```
 
-`clean` が `false` なら、`WRITE = true` でも何も置かない。`unnamed` は、名前が空か、`C?` のように `?` で終わる部品。`unnamed` と `occupied` は、作った後、名前を付ける前に止まった部品かもしれない。`occupied` には、前から別の部品がある場合も入る。`rotation` の読み戻しが書いた値と違う部品は `wrongPlace` に出るので、最初の 1 個で確かめる。
+`all` は、今ある部品の全部。変更前の記録として保存する。`clean` が `false` なら、`WRITE = true` でも何も置かない。`unnamed` は、名前が空か、`C?` のように `?` で終わる部品。`unnamed` と `occupied` は、作った後、名前を付ける前に止まった部品かもしれない。`occupied` には、前から別の部品がある場合も入る。`rotation` の読み戻しが書いた値と違う部品は `wrongPlace` に出るので、最初の 1 個で確かめる。
 
 回路図のある基板では、部品は回路図に置いて取り込む。基板だけに置いた部品は、次に取り込む時、削除の一覧に載った例がある。
 
@@ -188,8 +188,15 @@ const all = (await eda.sch_PrimitiveComponent.getAll())
   id: c.getState_PrimitiveId(), designator: c.getState_Designator() || "",
   layer: 1, x: c.getState_X(), y: c.getState_Y(), rotation: c.getState_Rotation()
 }));
+const here = new Set(all.map((c) => c.id));
+const onOtherPage = (await eda.sch_PrimitiveComponent.getAll("part", true))
+  .filter((c) => !here.has(c.getState_PrimitiveId()))
+  .map((c) => c.getState_Designator() || "")
+  .filter((d) => !d || d.endsWith("?") || WANT.some((w) => w.designator === d));
+if (onOtherPage.length) return { ok: false, onOtherPage };
 ```
 
+- 引数の無い `getAll()` は、開いているページだけを読むと見られる。遅れて作られた部品が、別のページに載った記録がある。そのため、置く予定の番号か、番号の無い部品が別のページにあれば、`onOtherPage` を返して止まるようにした。
 - 種類で絞らないと、電源や GND の印も「名前の無い部品」に数える。**その印を片付けてはいけない。**
 - 文書の種類は 1。作成は `eda.sch_PrimitiveComponent.create(DEVICE, w.x, w.y, "", w.rotation, false, true, true)`。名前の変更も `sch_PrimitiveComponent` にする。
 - `MAX` は 1 にする。公式の中継は 30 秒で待つのをやめ、回路図の部品 1 個に 18.3 秒かかった記録がある。
