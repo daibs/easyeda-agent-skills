@@ -29,7 +29,7 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
 | EasyEDA 公式スキル（easyeda-api） | v1.1.3 |
 | 中継用の拡張（run-api-gateway） | v1.0.5 |
 
-**2026年12月18日に、拡張の新しい版（v2）が出ました。easyeda-pitfalls のコード片は v2 では使えません。** v2 はつなぎ方が変わり、公式スキル easyeda-api の `/execute` を使わなくなったためです。下の「入れ方」の版を入れてください。v2 での動きは確かめていません。症状と対処の説明は、v2 でも調べる時の手がかりになります。
+**2026年12月18日に、拡張の新しい版（v2）が出ました。easyeda-pitfalls のコード片は、書いてある送り方では v2 に送れません。** v2 はつなぎ方が変わり、公式スキル easyeda-api の `/execute` を使わなくなったためです。下の「入れ方」の版を入れてください。v2 での動きは確かめていません。症状と対処の説明は、v2 でも調べる時の手がかりになります。
 
 **これから始める人は、先に[公式の案内（英語）](https://prodocs.easyeda.com/en/api/guide/cli.html)を見てください。** EasyEDA の公式がいま勧めている、AI から操作する方法は、4 系（4.1.70 以降）のデスクトップ版に入っているコマンドラインの道具（CLI）です（2026年12月27日に確認）。このリポジトリは、本を作った時の方法の記録で、CLI では試していません。下の「入れ方」で古い版を入れるのは、本と同じ環境を作りたい時だけにしてください。
 
@@ -45,12 +45,12 @@ EasyEDA の API は、成功と返しながら、頼んだ事と違う結果を�
    winget install --id JLC.EasyEDA.Pro --exact --version 3.2.149
    ```
 
-   すでに 4 系を使っている人は、入れ替える前にプロジェクトの写しを取ってください。4 系で保存したプロジェクトを 3.2 台で開けるかは確かめていません。macOS と Linux で 3.2 台を入れる方法も確かめていません。
+   すでに 4 系が入っていると、上のコマンドでは入れ替わりません（winget は、今より古い版を入れずに終わります）。プロジェクトの写しを取り、4 系をアンインストールしてから実行してください。4 系で保存したプロジェクトを 3.2 台で開けるかは確かめていません。macOS と Linux で 3.2 台を入れる方法も確かめていません。
 2. **Node.js 18 以上**。
 3. **公式スキル easyeda-api**。[v1.1.105 のページ](https://github.com/easyeda/easyeda-api-skill/releases/tag/v1.1.105)から `easyeda-api-skill.zip` を取り、展開した `easyeda-api` フォルダーを `~/.claude/skills/`（Windows では `%USERPROFILE%\.claude\skills\`）に置きます。その中で一度 `npm install` を実行します。記録した v1.1.3 は配布ページに無く、`/execute` の説明とスクリプトが入った版では v1.1.105 が最新です。この組み合わせは試していません。2026年12月25日から出ている v2 系（29日の時点で v2.0.1〜v2.0.3）には、どちらも入っていないので使えません。「Latest（最新版）」ではなく、上の v1.1.105 のページから取ってください。
-4. **拡張 run-api-gateway の v1 系**。[v1.0.5 のページ](https://github.com/easyeda/eext-run-api-gateway/releases/tag/v1.0.5)から `run-api-gateway_v1.0.5_global.eext`（中国版の EasyEDA なら `_zh-cn`）を取ります。EasyEDA の「高度（Advanced）」→「拡張機能マネージャ（Extension Manager）」→「インポート」で入れます。拡張の広場から入れると v2 になります。
+4. **拡張 run-api-gateway の v1 系**。[v1.0.5 のページ](https://github.com/easyeda/eext-run-api-gateway/releases/tag/v1.0.5)から `run-api-gateway_v1.0.5_global.eext`（中国版の EasyEDA なら `_zh-cn`）を取ります。EasyEDA の「高度（Advanced）」→「拡張機能マネージャ（Extension Manager）」→「インポート」で入れます。拡張の広場から入れると、違う版が入ることがあります。
 5. 拡張の設定（Configuration）で **「外部インタラクションを許可（Allow External Interaction）」と「トップメニューに表示（Show in Top Menu）」の二つをオン**にします。一つ目がオフだと、つながりません。二つ目がオフだと、下の 6 で使うメニューが出ません。自動更新はオフにします。使い終わったら、「外部インタラクションを許可」をオフに戻します（下の「使う時の注意」）。
-6. Claude に「easyeda-api で EasyEDA につないで」と頼みます。`edaConnected` が `true` になれば準備完了です。ならなければ、EasyEDA のメニュー「API Gateway」→「Reconnect」を押します。メニューが出ていなければ、EasyEDA を起動し直します。
+6. Claude に「easyeda-api で EasyEDA につないで」と頼みます。`edaConnected` が `true` になれば準備完了です。ならなければ、EasyEDA のメニュー「API Gateway」→「Reconnect」を押します。メニューが出ていないときや、Reconnect を押してもつながらないときは、EasyEDA を起動し直します。
 
 ### このリポジトリのスキルを入れる
 
